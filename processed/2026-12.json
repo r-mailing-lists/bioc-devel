@@ -78,6 +78,23 @@
       "thread_depth": 1,
       "month": "2026-12",
       "source_url": "https://stat.ethz.ch/pipermail/bioc-devel/2026-December/021637.html"
+    },
+    {
+      "id": "msg-a2ca5e499dff",
+      "message_id": "<54e5b84d-9bf4-4fa0-a4b2-87c7f6276492@gmail.com>",
+      "from_name": "Mikael Jagan",
+      "from_email_hash": "4bef0ec6e88ca2d9a2d39dae930cd5ac951a48aafc09e210705e7cdcf3fd5964",
+      "date": "2026-12-04T03:34:13Z",
+      "subject": "[Bioc-devel] New NOTEs due to deprecated usage of base::structure",
+      "subject_clean": "[Bioc-devel] New NOTEs due to deprecated usage of base::structure",
+      "in_reply_to": null,
+      "references": [],
+      "body_plain": "Under current R-devel, to be released next year as R 4.7, we see:\n\n     > db <- news(Version == \"R-devel\" & grepl(\"D.*and.*D\", Category) & \ngrepl(\"structure\", Text))\n     > print(db[1L, ], doBrowse = FALSE)\n                                Changes in R-devel\n\n     Deprecated and Defunct\n\n         o   structure() now deprecates the old \"special\" substitute\n             attributes' names \".Dim\", \".Dimnames\", \".Names\", \".Tsp\",\n             \".Label\" in favour of the respective \"dim\", \"dimnames\",\n             \"names\", \"tsp\", \"levels\" names.\n\nHence code relying on, e.g., structure(x, .Dim = value) setting attribute 'dim'\nrather than attribute '.Dim', continues to work but may break under a future\nversion of R.\n\n'R CMD check' detects the deprecated usage and issues NOTEs, e.g., for package\nRsamtools version 2.30.0, we see\n\n     * checking R code for possible problems ... NOTE\n     Found calls to structure() using deprecated special names:\n       Rsamtools/R/methods-BcfFile.R (.Dim: 4)\n       Rsamtools/R/methods-FaFile.R (.Names: 1)\n     '.Dim' should be changed to 'dim'.\n     '.Names' should be changed to 'names'.\n\nIf you see such a NOTE under R-devel, then please update your package sources\nas suggested, to avoid problems down the line.\n\nFor completeness, note that there is another \"tightening\" of the behaviour of\n'structure':\n\n     > print(db[2L, ], doBrowse = FALSE)\n                                Changes in R-devel\n\n     Deprecated and Defunct\n\n         o   Using structure() to add a \"factor\" class no longer ensures\n             that numeric codes are given integer storage mode.\n\nso you may see an ERROR under R-devel if you were relying on, e.g.,\n\n     structure(1 , class = \"factor\", levels = \"A\")\n\nsucceeding and returning the value of\n\n     structure(1L, class = \"factor\", levels = \"A\")\n\nSuch usage is rare compared to the first mentioned one (because it is limited\nto instantiation of factors), but it does occur in packages, e.g., for package\nBiobase version 2.74.0, we see\n\n     * checking examples ... ERROR\n     Running examples in 'Biobase-Ex.R' failed\n     The error most likely occurred in:\n\n     > ### Name: data:aaMap\n     > ### Title: Dataset: Names and Characteristics of Amino Acids\n     > ### Aliases: data:aaMap aaMap\n     > ### Keywords: datasets\n     >\n     > ### ** Examples\n     >\n     > data(aaMap)\n     Warning in structure(c(1, 5, 4, 6, 14, 8, 9, 10, 12, 11, 13, 3, 15, 7, 2,  :\n       Replacing special names ?.Label? is deprecated; use ?levels? instead.\n     Error in attributes(.Data) <- c(attributes(.Data), attrib) :\n       adding class \"factor\" to an invalid object\n     Calls: data ... sys.source -> eval -> eval -> structure -> structure\n     Execution halted\n\nFeel free to reply here if you run into problems adapting your code.\n\nMikael Jagan\nR Core Team",
+      "body_snippet": "Under current R-devel, to be released next year as R 4.7, we see:\n\n     > db <- news(Version == \"R-devel\" & grepl(\"D.*and.*D\", Category) & \ngrepl(\"structure\", Text))\n     > print(db[1L, ], doBrowse = ",
+      "thread_id": "thread-a2ca5e499dff",
+      "thread_depth": 0,
+      "month": "2026-12",
+      "source_url": "https://stat.ethz.ch/pipermail/bioc-devel/2026-December/021639.html"
     }
   ],
   "threads": [
@@ -114,6 +131,17 @@
       "started": "2026-12-03T08:53:52Z",
       "last_reply": "2026-12-03T12:07:33Z",
       "root_message_id": "msg-5cd8d90dea5a"
+    },
+    {
+      "id": "thread-a2ca5e499dff",
+      "subject": "[Bioc-devel] New NOTEs due to deprecated usage of base::structure",
+      "message_count": 1,
+      "participants": [
+        "Mikael Jagan"
+      ],
+      "started": "2026-12-04T03:34:13Z",
+      "last_reply": "2026-12-04T03:34:13Z",
+      "root_message_id": "msg-a2ca5e499dff"
     }
   ]
 }

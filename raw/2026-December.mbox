@@ -322,3 +322,88 @@ Marian Freisleben
 	[[alternative HTML version deleted]]
 
 
+From j@g@nmn2 @end|ng |rom gm@||@com  Fri Dec  4 04:34:13 2026
+From: j@g@nmn2 @end|ng |rom gm@||@com (Mikael Jagan)
+Date: Thu, 3 Dec 2026 22:34:13 -0500
+Subject: [Bioc-devel] New NOTEs due to deprecated usage of base::structure
+Message-ID: <54e5b84d-9bf4-4fa0-a4b2-87c7f6276492@gmail.com>
+
+Under current R-devel, to be released next year as R 4.7, we see:
+
+     > db <- news(Version == "R-devel" & grepl("D.*and.*D", Category) & 
+grepl("structure", Text))
+     > print(db[1L, ], doBrowse = FALSE)
+                                Changes in R-devel
+
+     Deprecated and Defunct
+
+         o   structure() now deprecates the old "special" substitute
+             attributes' names ".Dim", ".Dimnames", ".Names", ".Tsp",
+             ".Label" in favour of the respective "dim", "dimnames",
+             "names", "tsp", "levels" names.
+
+Hence code relying on, e.g., structure(x, .Dim = value) setting attribute 'dim'
+rather than attribute '.Dim', continues to work but may break under a future
+version of R.
+
+'R CMD check' detects the deprecated usage and issues NOTEs, e.g., for package
+Rsamtools version 2.30.0, we see
+
+     * checking R code for possible problems ... NOTE
+     Found calls to structure() using deprecated special names:
+       Rsamtools/R/methods-BcfFile.R (.Dim: 4)
+       Rsamtools/R/methods-FaFile.R (.Names: 1)
+     '.Dim' should be changed to 'dim'.
+     '.Names' should be changed to 'names'.
+
+If you see such a NOTE under R-devel, then please update your package sources
+as suggested, to avoid problems down the line.
+
+For completeness, note that there is another "tightening" of the behaviour of
+'structure':
+
+     > print(db[2L, ], doBrowse = FALSE)
+                                Changes in R-devel
+
+     Deprecated and Defunct
+
+         o   Using structure() to add a "factor" class no longer ensures
+             that numeric codes are given integer storage mode.
+
+so you may see an ERROR under R-devel if you were relying on, e.g.,
+
+     structure(1 , class = "factor", levels = "A")
+
+succeeding and returning the value of
+
+     structure(1L, class = "factor", levels = "A")
+
+Such usage is rare compared to the first mentioned one (because it is limited
+to instantiation of factors), but it does occur in packages, e.g., for package
+Biobase version 2.74.0, we see
+
+     * checking examples ... ERROR
+     Running examples in 'Biobase-Ex.R' failed
+     The error most likely occurred in:
+
+     > ### Name: data:aaMap
+     > ### Title: Dataset: Names and Characteristics of Amino Acids
+     > ### Aliases: data:aaMap aaMap
+     > ### Keywords: datasets
+     >
+     > ### ** Examples
+     >
+     > data(aaMap)
+     Warning in structure(c(1, 5, 4, 6, 14, 8, 9, 10, 12, 11, 13, 3, 15, 7, 2,  :
+       Replacing special names ?.Label? is deprecated; use ?levels? instead.
+     Error in attributes(.Data) <- c(attributes(.Data), attrib) :
+       adding class "factor" to an invalid object
+     Calls: data ... sys.source -> eval -> eval -> structure -> structure
+     Execution halted
+
+Feel free to reply here if you run into problems adapting your code.
+
+Mikael Jagan
+R Core Team
+
+
